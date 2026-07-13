@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vault — Friday</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1215">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Friday">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root{
+    --ink:#0b1215;
+    --panel:#0f1a1f;
+    --panel-2:#122029;
+    --line: rgba(214,229,224,0.09);
+    --text:#dbe8e2;
+    --text-dim:#7c9089;
+    --accent:#3fae82;
+    --accent-dim:#2b7a5b;
+    --warn:#c97a4a;
+    --danger:#b8543f;
+    --mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+    --serif: 'Iowan Old Style','Palatino Linotype', Georgia, serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(63,174,130,0.07), transparent 45%),
+      var(--ink);
+    color:var(--text);
+    font-family:var(--serif);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .card{
+    width:100%;
+    max-width:520px;
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:38px 34px 32px;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,0.7);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);
+    opacity:.6;
+  }
+  .glyph{
+    width:34px;height:34px;
+    border:1px solid var(--accent-dim);
+    border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:22px;
+    color:var(--accent);
+    font-family:var(--mono);
+    font-size:14px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:26px;
+    letter-spacing:0.2px;
+    margin:0 0 6px;
+    color:#eef5f1;
+  }
+  .sub{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin:0 0 28px;
+  }
+  label{
+    display:block;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin:0 0 8px;
+  }
+  input[type=password], textarea{
+    width:100%;
+    background:rgba(0,0,0,0.25);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:13px 14px;
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:14px;
+    margin-bottom:18px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  input[type=password]:focus, textarea:focus{
+    outline:none;
+    border-color:var(--accent-dim);
+    background:rgba(0,0,0,0.35);
+  }
+  textarea{
+    min-height:160px;
+    resize:vertical;
+    line-height:1.5;
+  }
+  .row{display:flex; gap:12px;}
+  .row > div{flex:1;}
+  button{
+    width:100%;
+    background:var(--accent);
+    color:#04150e;
+    border:none;
+    border-radius:8px;
+    padding:14px 16px;
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease;
+  }
+  button:hover{background:#4fc493;}
+  button:active{transform:scale(0.98);}
+  button.ghost{
+    background:transparent;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    font-weight:500;
+    margin-top:10px;
+  }
+  button.ghost:hover{color:var(--text); border-color:var(--accent-dim); background:rgba(63,174,130,0.06);}
+  button.danger{
+    background:transparent;
+    color:var(--danger);
+    border:1px solid rgba(184,84,63,0.4);
+    font-weight:500;
+  }
+  button.danger:hover{background:rgba(184,84,63,0.08);}
+  .msg{
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:11px 13px;
+    border-radius:7px;
+    margin-bottom:18px;
+    display:none;
+    line-height:1.5;
+  }
+  .msg.show{display:block;}
+  .msg.err{background:rgba(184,84,63,0.1); color:#e59a86; border:1px solid rgba(184,84,63,0.25);}
+  .msg.ok{background:rgba(63,174,130,0.1); color:#8fd8b8; border:1px solid rgba(63,174,130,0.25);}
+  .note{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--text-dim);
+    line-height:1.6;
+    margin-top:20px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+  }
+  .note b{color:var(--text);}
+
+  /* Unlocked viewer */
+  .viewer{ max-width:760px; width:100%; }
+  .viewer .card{ padding:0; overflow:visible; background:none; border:none; box-shadow:none; }
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 4px 18px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:22px;
+  }
+  .topbar h1{font-size:19px; margin:0;}
+  .topbar .actions{display:flex; gap:10px;}
+  .topbar button{width:auto; padding:9px 14px; font-size:11px;}
+  .content{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:30px 32px;
+    max-height:70vh;
+    overflow-y:auto;
+    line-height:1.7;
+    font-family:var(--serif);
+    font-size:15.5px;
+    white-space:pre-wrap;
+    word-wrap:break-word;
+  }
+  .content::-webkit-scrollbar{width:8px;}
+  .content::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+  .hidden{display:none !important;}
+  .footer-note{
+    text-align:center;
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--text-dim);
+    margin-top:16px;
+    letter-spacing:0.03em;
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup" class="card hidden">
+  <div class="glyph">F</div>
+  <h1>Create your vault</h1>
+  <p class="sub">One-time setup · runs entirely on this device</p>
+
+  <div id="setupMsg" class="msg"></div>
+
+  <label for="pasteArea">Paste what you want stored</label>
+  <textarea id="pasteArea" placeholder="Paste the conversation or notes here…"></textarea>
+
+  <label for="pw1">Choose a password</label>
+  <input type="password" id="pw1" autocomplete="new-password">
+
+  <label for="pw2">Confirm password</label>
+  <input type="password" id="pw2" autocomplete="new-password">
+
+  <button onclick="createVault()">Encrypt &amp; Lock</button>
+
+  <div class="note">
+    <b>What happens when you click this:</b> your text is encrypted right here in the browser with AES‑256‑GCM, using a key derived from your password (PBKDF2, 100,000 rounds). Only the encrypted bytes are saved, to this browser's local storage. Nothing is sent anywhere — there's no server involved at all. If you forget the password, this data cannot be recovered by anyone, including you.
+  </div>
+</div>
+
+<!-- UNLOCK SCREEN -->
+<div id="unlock" class="card hidden">
+  <div class="glyph">F</div>
+  <h1>Vault locked</h1>
+  <p class="sub">Enter your password to continue</p>
+
+  <div id="unlockMsg" class="msg"></div>
+
+  <label for="pwUnlock">Password</label>
+  <input type="password" id="pwUnlock" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockVault()">
+
+  <button onclick="unlockVault()">Unlock</button>
+  <button class="danger" style="margin-top:10px;" onclick="confirmWipe()">Erase this vault</button>
+
+  <div class="note">
+    Data is stored only in this browser, encrypted. There is no password reset — that's what keeps it locked to everyone else too.
+  </div>
+</div>
+
+<!-- VIEWER -->
+<div id="viewer" class="viewer hidden">
+  <div class="card">
+    <div class="topbar">
+      <h1>Friday — project log</h1>
+      <div class="actions">
+        <button class="ghost" onclick="lockNow()">Lock now</button>
+      </div>
+    </div>
+    <div class="content" id="contentBox"></div>
+    <div class="footer-note">Decrypted locally · nothing left this device</div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "vault_data_v1";
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function toB64(buf){
+  return btoa(String.fromCharCode(...new Uint8Array(buf)));
+}
+function fromB64(str){
+  return Uint8Array.from(atob(str), c => c.charCodeAt(0)).buffer;
+}
+
+async function deriveKey(password, saltBuf){
+  const baseKey = await crypto.subtle.importKey(
+    "raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name:"PBKDF2", salt:saltBuf, iterations:100000, hash:"SHA-256" },
+    baseKey,
+    { name:"AES-GCM", length:256 },
+    false,
+    ["encrypt","decrypt"]
+  );
+}
+
+function showMsg(id, text, type){
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "msg show " + type;
+}
+
+async function createVault(){
+  const text = document.getElementById("pasteArea").value;
+  const pw1 = document.getElementById("pw1").value;
+  const pw2 = document.getElementById("pw2").value;
+
+  if(!text.trim()){ showMsg("setupMsg","Paste something to store first.","err"); return; }
+  if(pw1.length < 6){ showMsg("setupMsg","Use a password of at least 6 characters.","err"); return; }
+  if(pw1 !== pw2){ showMsg("setupMsg","Passwords don't match.","err"); return; }
+
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw1, salt);
+  const ciphertext = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(text));
+
+  const payload = {
+    salt: toB64(salt),
+    iv: toB64(iv),
+    data: toB64(ciphertext)
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+  // clear sensitive fields from memory/DOM immediately
+  document.getElementById("pasteArea").value = "";
+  document.getElementById("pw1").value = "";
+  document.getElementById("pw2").value = "";
+
+  boot();
+}
+
+async function unlockVault(){
+  const pw = document.getElementById("pwUnlock").value;
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw){ showMsg("unlockMsg","No vault found.","err"); return; }
+
+  try{
+    const payload = JSON.parse(raw);
+    const salt = fromB64(payload.salt);
+    const iv = fromB64(payload.iv);
+    const key = await deriveKey(pw, salt);
+    const plainBuf = await crypto.subtle.decrypt({name:"AES-GCM", iv}, key, fromB64(payload.data));
+    const text = dec.decode(plainBuf);
+
+    document.getElementById("pwUnlock").value = "";
+    document.getElementById("contentBox").textContent = text;
+    document.getElementById("unlock").classList.add("hidden");
+    document.getElementById("viewer").classList.remove("hidden");
+  }catch(e){
+    showMsg("unlockMsg","Wrong password, or this data can't be decrypted.","err");
+  }
+}
+
+function lockNow(){
+  document.getElementById("contentBox").textContent = "";
+  document.getElementById("viewer").classList.add("hidden");
+  boot();
+}
+
+function confirmWipe(){
+  if(confirm("This permanently deletes the encrypted vault from this browser. There is no undo. Continue?")){
+    localStorage.removeItem(STORAGE_KEY);
+    boot();
+  }
+}
+
+function boot(){
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("unlock").classList.add("hidden");
+  document.getElementById("viewer").classList.add("hidden");
+  document.getElementById("setupMsg").classList.remove("show");
+  document.getElementById("unlockMsg").classList.remove("show");
+
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    document.getElementById("unlock").classList.remove("hidden");
+  } else {
+    document.getElementById("setup").classList.remove("hidden");
+  }
+}
+
+boot();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(()=>{ /* fine if unsupported */ });
+  });
+}
+</script>
+</body>
+</html>

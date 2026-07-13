@@ -1,0 +1,12 @@
+{
+  "name": "Friday Vault",
+  "short_name": "Friday",
+  "start_url": "./friday-vault.html",
+  "display": "standalone",
+  "background_color": "#0b1215",
+  "theme_color": "#0b1215",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
